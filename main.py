@@ -220,10 +220,10 @@ def beam_setup(state: State, message: str = "") -> Page:
     return Page(state, [
         Header("Step 1: The Beam"),
         message,
-        Row("Beam length (m):", TextBox("length", show_value(state.length_m))),
-        Row("Material:", SelectBox("material", MATERIALS, state.material)),
-        Row("Cross-section width (mm):", TextBox("width", show_value(state.width_mm))),
-        Row("Cross-section height (mm):", TextBox("height", show_value(state.height_mm))),
+        Div("Beam length (m):", TextBox("length", show_value(state.length_m))),
+        Div("Material:", SelectBox("material", MATERIALS, state.material)),
+        Div("Cross-section width (mm):", TextBox("width", show_value(state.width_mm))),
+        Div("Cross-section height (mm):", TextBox("height", show_value(state.height_mm))),
         Button("Save Beam", save_beam)
     ])
 
@@ -279,12 +279,12 @@ def add_load(state: State, message: str = "") -> Page:
     return Page(state, [
         Header("Add a Load"),
         message,
-        Row("Load type:", SelectBox("kind", LOAD_KINDS, "point")),
-        Row("Magnitude (N for a point load, N/m for a uniform load):",
+        Div("Load type:", SelectBox("kind", LOAD_KINDS, "point")),
+        Div("Magnitude (N for a point load, N/m for a uniform load):",
             TextBox("magnitude")),
-        Row("Position along the beam (m), measured from the left end:",
+        Div("Position along the beam (m), measured from the left end:",
             TextBox("position")),
-        Row("Span (m), only for a uniform load (leave blank for a point load):",
+        Div("Span (m), only for a uniform load (leave blank for a point load):",
             TextBox("span")),
         Button("Save Load", save_load),
         Button("Cancel", loads_page)
