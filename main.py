@@ -220,14 +220,10 @@ def beam_setup(state: State, message: str = "") -> Page:
     return Page(state, [
         Header("Step 1: The Beam"),
         message,
-        "Beam length (m):",
-        TextBox("length", show_value(state.length_m)),
-        "Material:",
-        SelectBox("material", MATERIALS, state.material),
-        "Cross-section width (mm):",
-        TextBox("width", show_value(state.width_mm)),
-        "Cross-section height (mm):",
-        TextBox("height", show_value(state.height_mm)),
+        Row("Beam length (m):", TextBox("length", show_value(state.length_m))),
+        Row("Material:", SelectBox("material", MATERIALS, state.material)),
+        Row("Cross-section width (mm):", TextBox("width", show_value(state.width_mm))),
+        Row("Cross-section height (mm):", TextBox("height", show_value(state.height_mm))),
         Button("Save Beam", save_beam)
     ])
 
@@ -283,14 +279,13 @@ def add_load(state: State, message: str = "") -> Page:
     return Page(state, [
         Header("Add a Load"),
         message,
-        "Load type:",
-        SelectBox("kind", LOAD_KINDS, "point"),
-        "Magnitude (N for a point load, N/m for a uniform load):",
-        TextBox("magnitude"),
-        "Position along the beam (m), measured from the left end:",
-        TextBox("position"),
-        "Span (m), only for a uniform load:",
-        TextBox("span"),
+        Row("Load type:", SelectBox("kind", LOAD_KINDS, "point")),
+        Row("Magnitude (N for a point load, N/m for a uniform load):",
+            TextBox("magnitude")),
+        Row("Position along the beam (m), measured from the left end:",
+            TextBox("position")),
+        Row("Span (m), only for a uniform load (leave blank for a point load):",
+            TextBox("span")),
         Button("Save Load", save_load),
         Button("Cancel", loads_page)
     ])
@@ -341,27 +336,31 @@ def check_beam(state: State) -> Page:
 def results(state: State) -> Page:
     """Page that shows the reactions, the largest moment and stress, and the verdict."""
     reactions = find_reactions(state.loads, state.length_m)
-    content = [
-        Header("Results"),
-        "Beam: " + str(state.length_m) + " m " + state.material + ", "
-        + str(state.width_mm) + " mm x " + str(state.height_mm) + " mm",
-        "Loads:",
-    ]
+    load_lines = []
     for load in state.loads:
-        content.append(describe_load(load))
-    content.append("Left support reaction: " + str(round(reactions[0], 2)) + " N")
-    content.append("Right support reaction: " + str(round(reactions[1], 2)) + " N")
-    content.append("Largest bending moment: " + str(round(state.max_moment_nm, 2))
-                   + " N*m")
-    content.append("Largest bending stress: " + str(round(state.max_stress_mpa, 2))
-                   + " MPa")
-    content.append("Yield strength of " + state.material + ": "
-                   + str(MATERIAL_YIELD_MPA[state.material]) + " MPa")
-    content.append("Safety factor: " + str(round(state.safety_factor, 2)))
-    content.append(Header("Verdict: " + state.verdict, 2))
-    content.append(Button("Edit Loads", loads_page))
-    content.append(Button("Start Over", reset))
-    return Page(state, content)
+        load_lines.append(describe_load(load))
+    answers = [
+        ["Left support reaction", str(round(reactions[0], 2)) + " N"],
+        ["Right support reaction", str(round(reactions[1], 2)) + " N"],
+        ["Largest bending moment", str(round(state.max_moment_nm, 2)) + " N*m"],
+        ["Largest bending stress", str(round(state.max_stress_mpa, 2)) + " MPa"],
+        ["Yield strength of " + state.material,
+         str(MATERIAL_YIELD_MPA[state.material]) + " MPa"],
+        ["Safety factor", str(round(state.safety_factor, 2))],
+    ]
+    return Page(state, [
+        Header("Results"),
+        Header("Beam", 3),
+        str(state.length_m) + " m " + state.material + ", "
+        + str(state.width_mm) + " mm x " + str(state.height_mm) + " mm",
+        Header("Loads", 3),
+        BulletedList(load_lines),
+        Header("Answers", 3),
+        Table(answers),
+        Header("Verdict: " + state.verdict, 2),
+        Button("Edit Loads", loads_page),
+        Button("Start Over", reset)
+    ])
 
 
 @route
@@ -437,3 +436,4 @@ assert_equal(check_beam(State(4.0, "steel", 10.0, 10.0, [Load("point", 5000.0, 2
                               0.0, 0.0, 0.0, "")).state.verdict, "UNSAFE")
 
 start_server(new_state())
+
